@@ -1,71 +1,52 @@
 <p align="center">
-  <img src="icon.png" width="128" height="128" alt="Spotify MCP Server">
+  <img src="icon.png" width="96" height="96" alt="Spotify MCP Server">
 </p>
 
 <h1 align="center">Spotify MCP Server</h1>
 
 <p align="center">
-  Control Spotify from Claude. Playback, search, playlists, queue, and more.<br>
-  Built with <a href="https://github.com/modelcontextprotocol/python-sdk">FastMCP</a>. Works with Claude Desktop and Claude Code.
+  Control Spotify playback, search, queue, and playlists from Claude Desktop and Claude Code.<br>
+  Built with <a href="https://github.com/modelcontextprotocol/python-sdk">FastMCP</a> (MCP SDK v1.26+).
 </p>
 
-> **Note:** Spotify Premium is required for playback control (play, pause, skip, volume). Search and playlist features work on free accounts.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/overview-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/overview-light.svg">
+  <img alt="Spotify MCP Server connecting Claude Code slash commands and Claude Desktop to Spotify via FastMCP" src="./assets/overview-light.svg" width="100%">
+</picture>
 
-## Why this exists
+> **Note:** Playback controls (play, pause, skip, volume) require Spotify Premium. Search and playlist tools work on free accounts.
 
-Most Spotify MCP servers out there use outdated versions of the MCP SDK and don't work reliably with Claude. Common issues include:
+## Install options
 
-- **Tools don't show up** in Claude Code even when the server shows "Connected" ([known bug](https://github.com/anthropics/claude-code/issues/12164))
-- **No one-click install** for Claude Desktop. Every MCP server tells you to edit JSON config files manually
-- **No slash commands** for Claude Code. You're stuck hoping the MCP tools surface correctly
-
-This project solves all three by giving you multiple install paths:
-
-| Path | For | How |
-|------|-----|-----|
-| **`.mcpb` extension** | Claude Desktop users | Download, double-click, enter creds, done |
-| **Plugin with slash commands** | Claude Code users | `claude plugin marketplace add` + `install`, use `/spotify:play` etc. |
-| **MCP server** | Manual config | Standard `claude_desktop_config.json` setup |
-
-Built from scratch with [FastMCP](https://github.com/modelcontextprotocol/python-sdk) (MCP SDK v1.26+), not forked from broken repos.
-
-## Features
-
-16 tools for full Spotify control:
-
-| Category | Tools |
-|----------|-------|
-| **Playback** | get current track, play, pause, skip, previous, volume |
-| **Search** | tracks, albums, artists, playlists |
-| **Queue** | view queue, add tracks |
-| **Playlists** | list, view tracks, create, add/remove tracks |
-| **Info** | track details, recently played |
+| Method | Best for | Setup |
+| --- | --- | --- |
+| `.mcpb` desktop extension | Claude Desktop | Download from Releases, double-click, enter credentials |
+| Claude Code plugin | Claude Code | `claude plugin marketplace add` + `install`, adds `/spotify:*` commands |
+| Manual JSON config | Custom MCP setups | Point `claude_desktop_config.json` at `uv run ... server.py` |
 
 ## Prerequisites
 
-You need Spotify API credentials before installing:
+Create a Spotify app once to get API credentials:
 
-1. Go to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)
-2. Click **Create App**
-3. Set the redirect URI to `http://127.0.0.1:8080/callback`
-4. Copy your **Client ID** and **Client Secret**
+1. Open [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and click **Create App**.
+2. Set the Redirect URI to `http://127.0.0.1:8080/callback`.
+3. Copy your **Client ID** and **Client Secret**.
+
+Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/).
 
 ## Install
 
-Choose the method that fits your setup:
-
 ### Claude Desktop
 
-**Option A: One-click install (recommended)**
+**One-click `.mcpb` install (recommended):**
 
-1. Download [`spotify-mcp-server-0.1.0.mcpb`](https://github.com/maloqab/spotify-mcp-server/releases) from Releases
-2. Double-click the file
-3. Enter your Spotify Client ID and Client Secret when prompted
-4. Done
+1. Download [`spotify-mcp-server-0.2.2.mcpb`](https://github.com/maloqab/spotify-mcp-server/releases/latest) from the latest release.
+2. Double-click the file and enter your Spotify Client ID and Client Secret when prompted.
 
-**Option B: Manual config**
+**Manual config:**
 
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+Add this entry to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ```json
 {
@@ -85,14 +66,14 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ### Claude Code
 
-Install as a plugin for slash commands:
+Install the plugin to enable `/spotify:*` slash commands:
 
 ```bash
 claude plugin marketplace add maloqab/spotify-mcp-server
 claude plugin install spotify
 ```
 
-Set your credentials (add to your shell profile to persist):
+Export your credentials (add these to your shell profile to persist them):
 
 ```bash
 export SPOTIFY_CLIENT_ID="your_id"
@@ -101,33 +82,42 @@ export SPOTIFY_REDIRECT_URI="http://127.0.0.1:8080/callback"
 export SPOTIFY_MCP_DIR="/path/to/spotify-mcp-server"
 ```
 
-Authenticate (run once to authorize with Spotify):
+Run once to install dependencies and authorize with Spotify:
 
 ```bash
-cd $SPOTIFY_MCP_DIR && uv sync
+cd "$SPOTIFY_MCP_DIR" && uv sync
 uv run python -c "from server import get_spotify; get_spotify(); print('Done')"
 ```
 
-Then use slash commands:
+Available slash commands:
 
+```text
+/spotify:now-playing          # current track
+/spotify:play Yesterday       # play a song
+/spotify:pause                # pause playback
+/spotify:skip                 # next track
+/spotify:previous             # previous track
+/spotify:search Drake         # search catalog
+/spotify:queue                # view queue
+/spotify:playlists            # list playlists
+/spotify:volume 75            # set volume
+/spotify:recently-played      # recent history
 ```
-/spotify:now-playing          # What's playing?
-/spotify:play Yesterday       # Play a song
-/spotify:pause                # Pause
-/spotify:skip                 # Next track
-/spotify:previous             # Previous track
-/spotify:search Drake         # Search for music
-/spotify:queue                # View queue
-/spotify:playlists            # List playlists
-/spotify:volume 75            # Set volume
-/spotify:recently-played      # Recent history
-```
 
-## Requirements
+## Tools (16)
 
-- Python 3.10+
-- [uv](https://docs.astral.sh/uv/)
+| Category | Tools |
+| --- | --- |
+| Playback | current track, play, pause, skip, previous, volume |
+| Search | tracks, albums, artists, playlists |
+| Queue | view queue, add tracks |
+| Playlists | list, view tracks, create, add/remove tracks |
+| Info | track details, recently played |
+
+## Why build another Spotify MCP server
+
+Older Spotify MCP servers pin outdated MCP SDK versions and often fail to surface tools in Claude Code even when connected ([anthropics/claude-code#12164](https://github.com/anthropics/claude-code/issues/12164)), require hand-editing JSON for Claude Desktop, and expose no slash commands. This server is written directly on FastMCP (MCP SDK v1.26+) and ships as a `.mcpb` bundle, a Claude Code plugin, and a standard stdio MCP server.
 
 ## License
 
-MIT
+[MIT](LICENSE)
